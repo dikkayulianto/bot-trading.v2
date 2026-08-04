@@ -123,9 +123,9 @@ def initialize_mt5():
 
 def get_filling_type(symbol_info):
     filling_mode = symbol_info.filling_mode
-    if filling_mode & mt5.SYMBOL_FILLING_FOK:
+    if filling_mode & 1:  # FOK bitmask
         return mt5.ORDER_FILLING_FOK
-    elif filling_mode & mt5.SYMBOL_FILLING_IOC:
+    elif filling_mode & 2:  # IOC bitmask
         return mt5.ORDER_FILLING_IOC
     return mt5.ORDER_FILLING_RETURN
 
