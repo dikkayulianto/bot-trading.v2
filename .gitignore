@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+config.json
+latest_ai_analysis.json
+venv/
+env/
+.vscode/
+.idea/
