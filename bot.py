@@ -324,6 +324,17 @@ def get_groq_market_analysis(symbol, timeframe_str, groq_api_key, config_data):
     except Exception as e:
         return {"status": "error", "message": f"Groq Exception: {e}"}
 
+def has_same_direction_position(symbol, order_type, magic_number):
+    positions = mt5.positions_get(symbol=symbol, magic=magic_number)
+    if not positions:
+        return False, None
+        
+    same_type = mt5.POSITION_TYPE_BUY if order_type == mt5.ORDER_TYPE_BUY else mt5.POSITION_TYPE_SELL
+    for pos in positions:
+        if pos.type == same_type:
+            return True, pos.ticket
+    return False, None
+
 def execute_order(symbol, order_type, lot_size, sl_pips, tp_pips, magic_number):
     """
     Executes Buy/Sell deal orders in MetaTrader 5 terminal.
@@ -335,11 +346,18 @@ def execute_order(symbol, order_type, lot_size, sl_pips, tp_pips, magic_number):
         logging.error(f"Failed to get price ticks for order execution on {symbol}.")
         return False
         
-    point = symbol_info.point
-    digits = symbol_info.digits
-    
     # Close existing opposite position
     close_opposite_positions(symbol, order_type, magic_number)
+    
+    # Prevent duplicate positions in the same direction
+    already_has_pos, existing_ticket = has_same_direction_position(symbol, order_type, magic_number)
+    if already_has_pos:
+        type_str = "BUY" if order_type == mt5.ORDER_TYPE_BUY else "SELL"
+        logging.info(f"Posisi {type_str} untuk {symbol} sudah terbuka (Ticket: {existing_ticket}). Melewati eksekusi order ganda.")
+        return False
+        
+    point = symbol_info.point
+    digits = symbol_info.digits
     
     # Calculate SL and TP
     if order_type == mt5.ORDER_TYPE_BUY:
