@@ -3,7 +3,8 @@
     "EURUSD",
     "GBPUSD",
     "USDJPY",
-    "AUDUSD"
+    "AUDUSD",
+    "XAUUSD"
   ],
   "timeframe": "M15",
   "lot_size": 0.01,

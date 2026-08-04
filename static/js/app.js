@@ -103,7 +103,9 @@ async function updateAnalysis() {
         
         tableBody.innerHTML = "";
         
-        const symbols = ["EURUSD", "GBPUSD", "USDJPY", "AUDUSD"];
+        const defaultSymbols = ["EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "XAUUSD"];
+        const dataKeys = Object.keys(data);
+        const symbols = dataKeys.length > 0 ? Array.from(new Set([...defaultSymbols, ...dataKeys])) : defaultSymbols;
         symbols.forEach(symbol => {
             const tr = document.createElement("tr");
             const info = data[symbol];
@@ -315,9 +317,9 @@ function switchChartPair(symbol, btnElement) {
     loadTradingViewChart(symbol);
 }
 
-// Render 4 TradingView Candlestick Widgets simultaneously
+// Render TradingView Candlestick Widgets simultaneously
 function loadAllFourCharts() {
-    const pairs = ["EURUSD", "GBPUSD", "USDJPY", "AUDUSD"];
+    const pairs = ["EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "XAUUSD"];
     
     if (typeof TradingView === "undefined") {
         console.error("TradingView library not loaded.");
@@ -337,9 +339,11 @@ function loadAllFourCharts() {
         widgetDiv.style.width = "100%";
         container.appendChild(widgetDiv);
         
+        const tvSymbol = symbol === "XAUUSD" ? "OANDA:XAUUSD" : "FX:" + symbol;
+        
         new TradingView.widget({
             "autosize": true,
-            "symbol": "FX:" + symbol,
+            "symbol": tvSymbol,
             "interval": "15",
             "timezone": "Etc/UTC",
             "theme": "dark",
