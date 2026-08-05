@@ -469,13 +469,13 @@ def run_bot_cycle(symbol, timeframe_str, lot_size, sl_pips, tp_pips, magic_numbe
 
         ai_res = {"status": "error", "message": "No API key configured."}
         
-        if api_key:
-            logging.info(f"Running Gemini AI Market Analysis for {symbol} on {timeframe_str}...")
-            ai_res = get_gemini_market_analysis(symbol, timeframe_str, api_key, config_data)
-            
-        if ai_res["status"] != "success" and groq_api_key:
-            logging.warning(f"Gemini API analysis failed ({ai_res.get('message', 'rate limit or network error')}). Falling back to Groq API...")
+        if groq_api_key:
+            logging.info(f"Running Groq AI (Llama 3.3 70B) Market Analysis for {symbol} on {timeframe_str}...")
             ai_res = get_groq_market_analysis(symbol, timeframe_str, groq_api_key, config_data)
+            
+        if ai_res["status"] != "success" and api_key:
+            logging.warning(f"Groq API analysis failed ({ai_res.get('message', 'error')}). Falling back to Gemini API...")
+            ai_res = get_gemini_market_analysis(symbol, timeframe_str, api_key, config_data)
             
         if ai_res["status"] != "success":
             logging.error(f"AI Analysis engines failed for {symbol}: {ai_res.get('message')}")
