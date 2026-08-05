@@ -5,6 +5,7 @@ __pycache__/
 .env
 config.json
 latest_ai_analysis.json
+api_keys_backup.json
 venv/
 env/
 .vscode/
